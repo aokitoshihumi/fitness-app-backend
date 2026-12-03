@@ -15,8 +15,9 @@ import (
 const pingTimeout = 5 * time.Second
 
 // 1プロセスが同時に持つDBの最大接続数
-// Lambdaの実行数×maxConnsがRDSのmax_connectionsを超えないようにする
-const maxConns = 3
+// Lambdaは1環境で1リクエストずつ処理し、1リクエストは最大1本しか使わないので1
+// 注意：トランザクション中に pool.Exec を呼ぶと2本目を待って固まる。tx を使う
+const maxConns = 1
 
 func Connect(ctx context.Context, cfg *config.Config) (*pgxpool.Pool, error) {
 	poolCfg, err := newPoolConfig(cfg)

@@ -37,8 +37,8 @@ func TestNewPoolConfig_接続数が絞られている(t *testing.T) {
 	if err != nil {
 		t.Fatalf("エラーが出ないはずが出た: %v", err)
 	}
-	if poolCfg.MaxConns != 3 {
-		t.Errorf("MaxConns = %d, want %d", poolCfg.MaxConns, 3)
+	if poolCfg.MaxConns != 1 {
+		t.Errorf("MaxConns = %d, want %d", poolCfg.MaxConns, 1)
 	}
 }
 
