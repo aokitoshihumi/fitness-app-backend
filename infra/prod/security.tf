@@ -49,3 +49,13 @@ resource "aws_vpc_security_group_ingress_rule" "rds_from_lambda" {
   to_port                      = 5432
   referenced_security_group_id = aws_security_group.lambda.id # IP指定じゃなくてもSG指定で通信できちゃう
 }
+
+# RDS <- NAT（踏み台）。手元から本番にマイグレーションを流すため
+resource "aws_vpc_security_group_ingress_rule" "rds_from_nat" {
+  security_group_id            = aws_security_group.rds.id
+  description                  = "PostgreSQL from NAT (bastion for migrations)"
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+  referenced_security_group_id = module.fck_nat.security_group_id # fck-natが作ったNATのSG
+}

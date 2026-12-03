@@ -34,6 +34,21 @@ make migrate-create name=create_users  # 新しいマイグレーションファ
 
 `.env` の値は引用符で囲まずに書きます（`make` は引用符もそのまま値として読むため）。
 
+## 本番の DB にマイグレーションを流す
+
+RDS は外から直接つなげないので、NAT インスタンスを踏み台にして手元の 15432 番を RDS につなぎます。
+事前に `session-manager-plugin`（`brew install --cask session-manager-plugin`）と `psql`（`brew install libpq`）を入れておきます。
+
+```txt
+export AWS_PROFILE=fitness
+aws sso login
+
+make db-tunnel             # ターミナル1：トンネルを開く（開いたままにする。Ctrl+C で閉じる）
+make migrate-version-prod  # ターミナル2：どこまで流したかを見る
+make migrate-up-prod       # ターミナル2：マイグレーションを流す
+make psql-prod             # ターミナル2：中身を確かめる（\dt、SHOW max_connections;）
+```
+
 ## 旧 TypeScript 版
 
 Hono + Cloudflare Workers で書いていた版は、タグ `ts-final` に残っています。
