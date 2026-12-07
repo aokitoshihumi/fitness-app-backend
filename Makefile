@@ -20,7 +20,7 @@ unexport TEST_DATABASE_URL
 MIGRATE_VERSION := v4.20.1
 MIGRATE := go run -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@$(MIGRATE_VERSION)
 
-.PHONY: db-up db-down migrate-up migrate-down migrate-version migrate-create run token test test-db-setup test-db db-tunnel migrate-up-prod migrate-version-prod psql-prod
+.PHONY: db-up db-down migrate-up migrate-down migrate-version migrate-create run token test test-db-setup test-db db-tunnel migrate-up-prod migrate-version-prod psql-prod build-lambda
 
 ## ローカルの PostgreSQL を起動する
 db-up:
@@ -111,3 +111,12 @@ migrate-version-prod:
 psql-prod:
 	@pw=$$($(TF_PROD) output -raw db_password) || exit 1; \
 	PGPASSWORD="$$pw" psql "host=localhost port=$(TUNNEL_PORT) user=fitness dbname=fitness sslmode=require"
+
+# ---- Lambda ----
+
+## Lambda 用の zip を作る（bin/lambda.zip）
+build-lambda:
+	rm -rf bin/lambda bin/lambda.zip
+	mkdir -p bin/lambda
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/lambda/bootstrap ./cmd/server
+	cd bin/lambda && zip -q ../lambda.zip bootstrap
