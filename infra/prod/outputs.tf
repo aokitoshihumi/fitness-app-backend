@@ -39,3 +39,8 @@ output "lambda_function_name" {
   description = "Lambda の関数名"
   value       = aws_lambda_function.api.function_name
 }
+
+output "api_url" {
+  description = "API の公開 URL"
+  value       = aws_apigatewayv2_api.main.api_endpoint
+}
