@@ -1,8 +1,9 @@
+# const みたいな感じ
 locals {
   lambda_name = "fitness-app-api"
 }
 
-# 誰がこのロールを使えるか：Lambda だけ
+# このロールを使えるのは Lambda だけ、と決める（信頼ポリシー）
 data "aws_iam_policy_document" "lambda_assume" {
   statement {
     actions = ["sts:AssumeRole"]
