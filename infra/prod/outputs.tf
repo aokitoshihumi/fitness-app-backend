@@ -34,3 +34,8 @@ output "db_password" {
   value       = random_password.db.result
   sensitive   = true
 }
+
+output "lambda_function_name" {
+  description = "Lambda の関数名"
+  value       = aws_lambda_function.api.function_name
+}
