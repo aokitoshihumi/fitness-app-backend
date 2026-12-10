@@ -62,4 +62,25 @@ resource "aws_apigatewayv2_stage" "default" {
     throttling_rate_limit  = 10 # ふだんの上限：1秒あたり10回まで
     throttling_burst_limit = 20 # 一瞬だけなら20回までまとめて受ける。超えたら 429 を返す
   }
+
+  # 誰が・どこに・どうなったかを 1 リクエスト 1 行で残す
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.apigw.arn # 送り先：下のロググループ
+    format = jsonencode({
+      requestId = "$context.requestId"         # 問い合わせ番号
+      ip        = "$context.identity.sourceIp" # 送り主の IP
+      time      = "$context.requestTime"       # 来た時刻
+      method    = "$context.httpMethod"        # GET / POST など
+      path      = "$context.path"              # 来た道
+      routeKey  = "$context.routeKey"          # 当たった route
+      status    = "$context.status"            # 返したステータス（401, 429 など）
+      authError = "$context.authorizer.error"  # トークンで弾いた理由
+    })
+  }
+}
+
+# アクセスログの置き場所。入口で弾いたリクエスト（401・404・429）はここにしか残らない
+resource "aws_cloudwatch_log_group" "apigw" {
+  name              = "/aws/apigateway/fitness-app-api"
+  retention_in_days = 14 # Lambda のログと同じく 14 日で消す
 }
